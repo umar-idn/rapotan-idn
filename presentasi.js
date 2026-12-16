@@ -20,7 +20,9 @@
 
   const LOKASI = DATA.LOKASI || [];
   const JOBDESK = DATA.JOBDESK || {};
+  const TIM = DATA.TIM || {};
   const lokasiById = new Map(LOKASI.map(l => [l.id, l]));
+  const timById = new Map(Object.entries(TIM));
   const petugas = (DATA.PETUGAS || []).map((p, i) => ({ ...p, _idx: i }));
   const schoolIds = new Set(['rooftop', 'resepsionis', 'konsumsi', 'sekolah']);
   const STATUS_LABEL = {
@@ -64,7 +66,10 @@
   function jobdeskKeysOf(p) {
     return Array.isArray(p.jobdeskKeys) && p.jobdeskKeys.length ? p.jobdeskKeys : [jobdeskKey(p)];
   }
-  function jobdeskInfos(p) { return jobdeskKeysOf(p).map(k => JOBDESK[k]).filter(Boolean); }
+  function jobdeskInfos(p) {
+    if (p.timId && timById.has(p.timId)) return [timById.get(p.timId)];
+    return jobdeskKeysOf(p).map(k => JOBDESK[k] || TIM[k]).filter(Boolean);
+  }
   function statusOf(lok) { return lok && STATUS_LABEL[lok.status] ? lok.status : 'belum_diperiksa'; }
   function statusLabel(lok) { return STATUS_LABEL[statusOf(lok)]; }
 
@@ -85,9 +90,23 @@
     }
     const ordered = [];
     for (const lok of LOKASI) {
-      if (grouped.has(lok.id)) {
-        ordered.push({ lokasi: lok, people: grouped.get(lok.id) });
-        grouped.delete(lok.id);
+      if (!grouped.has(lok.id)) continue;
+      const all = grouped.get(lok.id);
+      grouped.delete(lok.id);
+      if (lok.id === 'rooftop') {
+        for (const timId of ['security-parkiran', 'tim-sekolah']) {
+          const people = all.filter(p => p.timId === timId);
+          if (!people.length) continue;
+          const tm = timById.get(timId);
+          ordered.push({
+            lokasi: { ...lok, timId, nama: tm.nama, area: tm.fungsi, warna: tm.warna, ikon: tm.ikon, deskripsi: tm.deskripsi || lok.deskripsi },
+            people
+          });
+        }
+        const rest = all.filter(p => !p.timId);
+        if (rest.length) ordered.push({ lokasi: lok, people: rest });
+      } else {
+        ordered.push({ lokasi: lok, people: all });
       }
     }
     for (const [id, people] of grouped) {
@@ -194,13 +213,13 @@
         <li class="person-row" data-person-idx="${p._idx}" role="button" tabindex="0">
           <div class="person-main">
             <p class="person-name">${esc(p.nama)}</p>
-            <p class="person-divisi">${esc(p.divisi || 'Panitia')}</p>
+            <p class="person-divisi">${esc(p.divisi || 'Panitia')}${p.jabatan ? ' · ' + esc(p.jabatan) : ''}</p>
           </div>
           <p class="person-job">${esc(p.jobdesk || '')}</p>
         </li>`).join('');
 
       return `
-        <article class="loc-card" data-lokasi="${esc(lok.id)}">
+        <article class="loc-card" data-lokasi="${esc(lok.id)}" ${lok.timId ? `data-tim="${esc(lok.timId)}"` : ''}>
           <div class="loc-card-head">
             <div class="loc-card-left">
               <span class="loc-dot" style="background:${esc(lok.warna || '#70ACF1')};"></span>
@@ -221,7 +240,7 @@
     assignmentsGridEl.querySelectorAll('.loc-card').forEach(card => {
       card.addEventListener('click', e => {
         if (e.target.closest('.person-row')) return;
-        openLocationModal([card.getAttribute('data-lokasi')]);
+        openLocationModal([card.getAttribute('data-lokasi')], card.getAttribute('data-tim'));
       });
     });
     assignmentsGridEl.querySelectorAll('.person-row').forEach(row => {
@@ -263,6 +282,7 @@
           <div class="person-card-badges">
             <span class="badge badge-divisi">${esc(p.divisi || 'Panitia')}</span>
             <span class="badge badge-job">${esc(p.jobdesk || '-')}</span>
+            ${p.jabatan ? `<span class="badge badge-jabatan">${esc(p.jabatan)}</span>` : ''}
           </div>
         </div>
         ${tasksHtml(p)}
@@ -283,28 +303,44 @@
     openModal();
   }
 
-  function openLocationModal(ids) {
+  function openLocationModal(ids, onlyTim) {
     const uniq = [...new Set((ids || []).filter(Boolean))];
     if (!uniq.length) return;
     highlightMap(uniq);
     const idSet = new Set(uniq);
-    const people = petugas.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
+    const people = onlyTim && timById.has(onlyTim)
+      ? petugas.filter(p => p.timId === onlyTim)
+      : petugas.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
     const single = uniq.length === 1;
     const lok = single ? lokasiById.get(uniq[0]) : null;
 
-    modalIconEl.textContent = single ? ((lok && lok.ikon) || '📍') : '🏫';
-    modalKickerEl.textContent = 'Detail lokasi / pos';
-    modalTitleEl.textContent = single ? (lok ? lok.nama : uniq[0]) : 'Gedung Sekolah IDN';
+    modalIconEl.textContent = onlyTim && timById.has(onlyTim) ? timById.get(onlyTim).ikon : (single ? ((lok && lok.ikon) || '📍') : '🏫');
+    modalKickerEl.textContent = onlyTim && timById.has(onlyTim) ? 'Detail tim penugasan' : 'Detail lokasi / pos';
+    modalTitleEl.textContent = onlyTim && timById.has(onlyTim) ? timById.get(onlyTim).nama : (single ? (lok ? lok.nama : uniq[0]) : 'Gedung Sekolah IDN');
     modalSubEl.textContent = single
       ? `${lok ? lok.area || '' : ''}${lok && lok.deskripsi ? ' — ' + lok.deskripsi : ''}`
       : 'Rooftop, Resepsionis, Konsumsi, dan Tim Sekolah/Koordinasi (1 area gedung).';
 
-    const groups = uniq.map(id => {
-      const l = lokasiById.get(id);
-      return { lok: l || { id, nama: id, ikon: '📍', area: '' }, people: petugas.filter(p => lokasiIdsOf(p).includes(id)) };
-    }).filter(g => g.people.length);
+    const groups = [];
+    for (const id of uniq) {
+      const matches = petugas.filter(p => lokasiIdsOf(p).includes(id));
+      if (id === 'rooftop') {
+        for (const timId of ['security-parkiran', 'tim-sekolah']) {
+          if (onlyTim && onlyTim !== timId) continue;
+          const subset = matches.filter(p => p.timId === timId);
+          if (subset.length) groups.push({ lok: timById.get(timId), people: subset });
+        }
+        if (!onlyTim) {
+          const rest = matches.filter(p => !p.timId);
+          if (rest.length) groups.push({ lok: lokasiById.get(id), people: rest });
+        }
+      } else if (matches.length) {
+        groups.push({ lok: lokasiById.get(id) || { id, nama: id, ikon: '📍', area: '' }, people: matches });
+      }
+    }
 
-    const jd = JOBDESK[uniq.length === 1 ? (jobdeskKeysOf(people[0] || {})[0] || 'koordinasi') : 'koordinasi'];
+    const jd = onlyTim && timById.has(onlyTim) ? timById.get(onlyTim)
+      : (uniq.length === 1 && people.length ? jobdeskInfos(people[0])[0] : null);
     modalBodyEl.innerHTML = `
       <div class="dialog-meta">
         <span class="dialog-count"><strong>${people.length}</strong> petugas</span>

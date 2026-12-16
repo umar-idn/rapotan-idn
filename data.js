@@ -53,7 +53,7 @@ window.APP_DATA = {
     },
     {
       id: "sekolah",
-      nama: "Tim Sekolah (Koordinasi)",
+      nama: "Koordinasi & Administrasi Sekolah",
       area: "Area sekolah",
       warna: "#172B45",
       ikon: "🗂️",
@@ -108,11 +108,11 @@ window.APP_DATA = {
     { nama: "Niki Muhammad Nafis", divisi: "Sekolah", jobdesk: "Pertigaan Pak RW", lokasiId: "pertigaan-pak-rw", detail: "Tulis detail jobdesk di sini.", catatan: "Standby di pos Pertigaan Pak RW." },
     { nama: "Alan Firdaus, S.Kom.", divisi: "Sekolah", jobdesk: "Pertigaan Pak RW", lokasiId: "pertigaan-pak-rw", detail: "Tulis detail jobdesk di sini.", catatan: "Standby di pos Pertigaan Pak RW." },
     { nama: "Anta Alaka, M.Pd", divisi: "Sekolah", jobdesk: "Resepsionis", lokasiId: "resepsionis", detail: "Tulis detail jobdesk di sini.", catatan: "Menerima dan mengarahkan tamu." },
-    { nama: "Amiruddin", divisi: "Security", jobdesk: "Rooftop", lokasiId: "rooftop", detail: "Tulis detail jobdesk di sini.", catatan: "Pengamanan area rooftop (lantai 4)." },
-    { nama: "Sularso", divisi: "Security", jobdesk: "Rooftop", lokasiId: "rooftop", detail: "Tulis detail jobdesk di sini.", catatan: "Pengamanan area rooftop (lantai 4)." },
-    { nama: "Mr Rizad", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
-    { nama: "Mr Salim", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
-    { nama: "U Herdi Rodibillah, M.Pd", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
+    { nama: "Amiruddin", divisi: "Security", jobdesk: "Security / Parkiran", lokasiId: "rooftop", timId: "security-parkiran", detail: "Tulis detail jobdesk di sini.", catatan: "Pengamanan area rooftop (lantai 4)." },
+    { nama: "Sularso", divisi: "Security", jobdesk: "Security / Parkiran", lokasiId: "rooftop", timId: "security-parkiran", detail: "Tulis detail jobdesk di sini.", catatan: "Pengamanan area rooftop (lantai 4)." },
+    { nama: "Mr Rizad", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", timId: "tim-sekolah", jabatan: "BK", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
+    { nama: "Mr Salim", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", timId: "tim-sekolah", jabatan: "Kepala Sekolah", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
+    { nama: "U Herdi Rodibillah, M.Pd", divisi: "Sekolah", jobdesk: "Rooftop (Menyambut Tamu)", lokasiId: "rooftop", timId: "tim-sekolah", jabatan: "Kurikulum/Wakakur", detail: "Tulis detail jobdesk di sini.", catatan: "Menyambut tamu di rooftop (lantai 4)." },
     { nama: "M. Ali Hussen", divisi: "Sekolah", jobdesk: "Sekretaris & Resepsionis", lokasiId: "resepsionis", detail: "Tulis detail jobdesk di sini.", catatan: "Administrasi & penerimaan tamu." },
     { nama: "Saeni Ronggo Aji", divisi: "Security", jobdesk: "Villa Quran", lokasiId: "villa-quran", detail: "Tulis detail jobdesk di sini.", catatan: "Standby di pos Villa Quran." },
     { nama: "Lalu Elyas", divisi: "Kesehatan", jobdesk: "Villa Quran", lokasiId: "villa-quran", detail: "Tulis detail jobdesk di sini.", catatan: "Standby di pos Villa Quran." }
@@ -280,6 +280,60 @@ window.APP_DATA = {
         "Berkoordinasi dengan ketua panitia dan tim di lokasi penugasan masing-masing."
       ],
       status: "belum_diperiksa"
+    }
+  },
+
+
+  /**
+   * PEMISAHAN TIM DI AREA GEDUNG IDN (1 marker peta yang sama).
+   * Dipakai untuk memisahkan Security/Parkiran dan Tim Sekolah di dashboard,
+   * tanpa menambah marker peta dan tanpa menduplikasi personel.
+   */
+  TIM: {
+    "security-parkiran": {
+      id: "security-parkiran",
+      nama: "Security / Parkiran Gedung IDN",
+      lokasiId: "rooftop",
+      ikon: "🅿️",
+      warna: "#2F7FDB",
+      fungsi: "Pengamanan dan pengaturan parkir kendaraan wali santri.",
+      deskripsi: "Menjaga keamanan dan keteraturan parkir di area gedung sekolah, serta berkoordinasi dengan parkir alternatif Villa Quran.",
+      objectives: "Parkiran tertib, kendaraan aman, dan tidak terjadi penumpukan di area gedung.",
+      tasks: [
+        "Menjaga keamanan kendaraan di area parkir sekolah.",
+        "Mengarahkan kendaraan menuju posisi parkir yang tersedia.",
+        "Mengatur posisi kendaraan agar parkiran tertata.",
+        "Memastikan jalur keluar-masuk kendaraan tidak terhalang.",
+        "Menghindari penumpukan kendaraan.",
+        "Berkoordinasi dengan petugas Villa Quran apabila parkiran sekolah penuh.",
+        "Menginformasikan kondisi parkiran kepada koordinator terkait."
+      ],
+      catatan: "Berada di area gedung yang sama dengan Tim Sekolah, tetapi fungsi dan tanggung jawabnya berbeda."
+    },
+    "tim-sekolah": {
+      id: "tim-sekolah",
+      nama: "Tim Sekolah (Penyambutan)",
+      lokasiId: "rooftop",
+      ikon: "🏫",
+      warna: "#005DC2",
+      fungsi: "Penyambutan dan pelayanan awal wali santri oleh perwakilan pihak sekolah.",
+      deskripsi: "Menyambut wali santri di area gedung sekolah dan memberikan pelayanan awal sebelum menuju resepsionis atau kelas.",
+      objectives: "Wali santri mendapat sambutan, informasi awal, dan arahan yang jelas dari pihak sekolah.",
+      personel: [
+        { nama: "Mr Salim", jabatan: "Kepala Sekolah" },
+        { nama: "Mr Rizad", jabatan: "BK" },
+        { nama: "U Herdi Rodibillah, M.Pd", jabatan: "Kurikulum/Wakakur" }
+      ],
+      tasks: [
+        "Menyambut wali santri yang datang ke area gedung sekolah.",
+        "Memberikan salam dan ucapan selamat datang.",
+        "Memberikan pelayanan dan informasi awal kepada wali santri.",
+        "Membantu menjawab pertanyaan umum terkait kegiatan pembagian rapor.",
+        "Mengarahkan wali santri menuju resepsionis atau lokasi tujuan.",
+        "Membantu menangani kebutuhan wali santri yang memerlukan koordinasi dengan pihak sekolah.",
+        "Berkoordinasi dengan resepsionis dan panitia apabila terdapat kendala."
+      ],
+      catatan: "Jabatan personel mengikuti data sekolah: Kepala Sekolah, BK, Kurikulum/Wakakur."
     }
   },
 

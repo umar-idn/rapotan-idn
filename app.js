@@ -34,7 +34,9 @@
 
   const LOKASI = DATA.LOKASI || [];
   const JOBDESK = DATA.JOBDESK || {};
+  const TIM = DATA.TIM || {};
   const lokasiById = new Map(LOKASI.map(l => [l.id, l]));
+  const timById = new Map(Object.entries(TIM));
   const petugas = (DATA.PETUGAS || []).map((p, i) => ({ ...p, _idx: i, _nameNorm: normalize(p.nama) }));
   const schoolIds = new Set(['rooftop', 'resepsionis', 'konsumsi', 'sekolah']);
 
@@ -56,7 +58,10 @@
   function jobdeskKeysOf(p) {
     return Array.isArray(p.jobdeskKeys) && p.jobdeskKeys.length ? p.jobdeskKeys : [jobdeskKey(p)];
   }
-  function jobdeskInfos(p) { return jobdeskKeysOf(p).map(k => JOBDESK[k]).filter(Boolean); }
+  function jobdeskInfos(p) {
+    if (p.timId && timById.has(p.timId)) return [timById.get(p.timId)];
+    return jobdeskKeysOf(p).map(k => JOBDESK[k] || TIM[k]).filter(Boolean);
+  }
   function jobdeskFor(p) { return jobdeskInfos(p)[0] || null; }
   function personDetail(p) {
     if (p.detail && p.detail.trim() && p.detail.trim() !== PLACEHOLDER) return p.detail.trim();
@@ -325,6 +330,8 @@
             <div class="task-badges">
               <span class="task-divisi">${esc(person.divisi || 'Panitia')}</span>
               ${lok ? `<span class="status-pill status-${statusOf(lok)}">${esc(status)}</span>` : ''}
+              ${person.jabatan ? `<span class="badge badge-jabatan">${esc(person.jabatan)}</span>` : ''}
+              ${person.timId && timById.has(person.timId) ? `<span class="badge badge-job">${esc(timById.get(person.timId).nama)}</span>` : ''}
               ${loks.length > 1 ? `<span class="badge badge-job">${loks.length} lokasi</span>` : ''}
             </div>
           </div>
@@ -524,10 +531,20 @@
       ? `${lok ? lok.area || '' : ''}${lok && lok.deskripsi ? ' — ' + lok.deskripsi : ''}`
       : 'Rooftop, Resepsionis, Konsumsi, dan Tim Sekolah/Koordinasi (1 area gedung).';
 
-    const groups = uniq.map(id => {
-      const l = lokasiById.get(id);
-      return { lok: l || { id, nama: id, ikon: '📍', area: '' }, people: petugas.filter(p => lokasiIdsOf(p).includes(id)) };
-    }).filter(g => g.people.length);
+    const groups = [];
+    for (const id of uniq) {
+      const matches = petugas.filter(p => lokasiIdsOf(p).includes(id));
+      if (id === 'rooftop') {
+        for (const timId of ['security-parkiran', 'tim-sekolah']) {
+          const subset = matches.filter(p => p.timId === timId);
+          if (subset.length) groups.push({ lok: timById.get(timId), people: subset });
+        }
+        const rest = matches.filter(p => !p.timId);
+        if (rest.length) groups.push({ lok: lokasiById.get(id), people: rest });
+      } else if (matches.length) {
+        groups.push({ lok: lokasiById.get(id) || { id, nama: id, ikon: '📍', area: '' }, people: matches });
+      }
+    }
 
     $('locDialogBody').innerHTML = `
       <div class="dialog-meta">
@@ -535,7 +552,7 @@
         ${lok ? `<span class="status-pill status-${statusOf(lok)}">${esc(statusLabel(lok))}</span>` : ''}
       </div>
       ${groups.map(g => {
-        const jd = JOBDESK[g.lok.id === 'rooftop' ? 'rooftop' : jobdeskKey(g.people[0])];
+        const jd = timById.get(g.lok.id) || JOBDESK[jobdeskKey(g.people[0])] || null;
         return `<div class="dialog-group">
           <p class="modal-section-title">${esc(g.lok.ikon || '📍')} ${esc(g.lok.nama)} (${g.people.length})</p>
           ${jd ? `<p class="dialog-group-desc">${esc(jd.description)} — ${esc(jd.objectives)}</p>` : ''}
@@ -583,9 +600,23 @@
     }
     const ordered = [];
     for (const lok of LOKASI) {
-      if (grouped.has(lok.id)) {
-        ordered.push({ lokasi: lok, people: grouped.get(lok.id) });
-        grouped.delete(lok.id);
+      if (!grouped.has(lok.id)) continue;
+      const all = grouped.get(lok.id);
+      grouped.delete(lok.id);
+      if (lok.id === 'rooftop') {
+        for (const timId of ['security-parkiran', 'tim-sekolah']) {
+          const people = all.filter(p => p.timId === timId);
+          if (!people.length) continue;
+          const tm = timById.get(timId);
+          ordered.push({
+            lokasi: { ...lok, timId, nama: tm.nama, area: tm.fungsi, warna: tm.warna, ikon: tm.ikon, deskripsi: tm.deskripsi || lok.deskripsi },
+            people
+          });
+        }
+        const rest = all.filter(p => !p.timId);
+        if (rest.length) ordered.push({ lokasi: lok, people: rest });
+      } else {
+        ordered.push({ lokasi: lok, people: all });
       }
     }
     for (const [id, people] of grouped) {
@@ -629,7 +660,7 @@
       const lok = g.lokasi;
       const isSelected = selectedPerson && lokasiIdsOf(selectedPerson).includes(lok.id);
       return `
-        <article class="pos-group open ${isSelected ? 'highlight' : ''}" data-lokasi="${esc(lok.id)}">
+        <article class="pos-group open ${isSelected ? 'highlight' : ''}" data-lokasi="${esc(lok.id)}" ${lok.timId ? `data-tim="${esc(lok.timId)}"` : ''}>
           <button type="button" class="pos-group-header" aria-expanded="true">
             <div class="pos-group-left">
               <span class="loc-dot" style="background:${esc(lok.warna || '#70ACF1')};"></span>
@@ -669,12 +700,12 @@
 
   function openPosGroup(lokasiId) {
     if (!posListEl || !lokasiId) return;
-    const group = posListEl.querySelector(`.pos-group[data-lokasi="${CSS.escape(lokasiId)}"]`);
-    if (group) {
+    const groups = posListEl.querySelectorAll(`.pos-group[data-lokasi="${CSS.escape(lokasiId)}"]`);
+    groups.forEach(group => {
       group.classList.add('open', 'highlight');
       const btn = group.querySelector('.pos-group-header');
       if (btn) btn.setAttribute('aria-expanded', 'true');
-    }
+    });
   }
 
   // ---------- Tabel semua tugas ----------
@@ -683,7 +714,7 @@
     const lokFilter = filterLokasiEl ? filterLokasiEl.value : 'all';
     const divFilter = filterDivisiEl ? filterDivisiEl.value : 'all';
     let rows = petugas.filter(p =>
-      (!q || normalize(`${p.nama} ${p.divisi} ${p.jobdesk} ${p.detail || ''} ${lokasiIdsOf(p).map(id => (lokasiById.get(id) || {}).nama || '').join(' ')}`).includes(q)) &&
+      (!q || normalize(`${p.nama} ${p.divisi} ${p.jobdesk} ${p.jabatan || ''} ${p.detail || ''} ${lokasiIdsOf(p).map(id => (lokasiById.get(id) || {}).nama || '').join(' ')}`).includes(q)) &&
       (lokFilter === 'all' || lokasiIdsOf(p).includes(lokFilter)) &&
       (divFilter === 'all' || (p.divisi || 'Panitia') === divFilter)
     );
@@ -709,7 +740,7 @@
         <td class="col-no" data-label="No" data-value="${i + 1}">${i + 1}</td>
         <th scope="row" class="col-nama" data-label="Nama" data-value="${esc(p.nama)}">${esc(p.nama)}</th>
         <td data-label="Divisi" data-value="${esc(p.divisi || '')}">${esc(p.divisi || '-')}</td>
-        <td data-label="Jobdesk" data-value="${esc(p.jobdesk || '')}"><span class="job-pill">${esc(p.jobdesk || '-')}</span></td>
+        <td data-label="Jobdesk" data-value="${esc(p.jobdesk || '')}"><span class="job-pill">${esc(p.jobdesk || '-')}</span>${p.timId && timById.has(p.timId) ? `<br><span class="team-pill">${esc(timById.get(p.timId).nama)}</span>` : ''}${p.jabatan ? `<br><span class="team-pill">${esc(p.jabatan)}</span>` : ''}</td>
         <td data-label="Lokasi" data-value="${esc(lokNames)}">${esc(lokNames || (p.lokasiId || '-'))}</td>
         <td class="col-detail" data-label="Rincian tugas">${esc(personDetail(p))}</td>
       </tr>`;

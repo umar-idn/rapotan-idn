@@ -914,3 +914,10 @@ dialog[open] {
   font-weight: 800;
   color: #005DC2;
 }
+
+/* Tim identity badges (presentasi) */
+.badge-jabatan {
+  background: #F4F8FD;
+  color: #3F6490;
+  border: 1px solid #D6E6F7;
+}

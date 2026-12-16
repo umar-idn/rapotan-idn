@@ -1796,3 +1796,22 @@ dialog[open] {
   color: #005DC2;
   letter-spacing: 0.02em;
 }
+
+/* Tim identity badges */
+.badge-jabatan {
+  background: #F4F8FD;
+  color: #3F6490;
+  border: 1px solid #D6E6F7;
+}
+.team-pill {
+  display: inline-flex;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: #F1F6FC;
+  color: #3F6490;
+  border: 1px solid #DCE8F5;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: normal;
+}
