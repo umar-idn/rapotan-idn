@@ -3,7 +3,7 @@
  * ---------------------------------------
  * Sumber tunggal: window.APP_DATA dari data.js.
  * Fitur: overview, visualisasi, direktori + filter, kartu tugas, peta,
- * denah, tabel sortable, monitoring kesiapan, SOP, wali kelas.
+ * denah, tabel sortable, SOP, wali kelas.
  */
 (function () {
   'use strict';
@@ -25,11 +25,6 @@
     .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
-  const STATUS_LABEL = {
-    belum_diperiksa: 'Belum diperiksa',
-    sedang_dipersiapkan: 'Sedang dipersiapkan',
-    siap: 'Siap beroperasi'
-  };
   const PLACEHOLDER = 'Tulis detail jobdesk di sini.';
 
   const LOKASI = DATA.LOKASI || [];
@@ -84,8 +79,6 @@
         ${j.catatan ? `<p class="person-card-note"><strong>Catatan:</strong> ${esc(j.catatan)}</p>` : ''}
       </div>`).join('');
   }
-  function statusOf(lok) { return lok && STATUS_LABEL[lok.status] ? lok.status : 'belum_diperiksa'; }
-  function statusLabel(lok) { return STATUS_LABEL[statusOf(lok)]; }
 
   // ---------- State ----------
   const searchInput = $('searchInput');
@@ -168,32 +161,6 @@
     const lokasiTotal = lokasiRows.reduce((sum, r) => sum + r.count, 0) || 1;
     if ($('chartLokasi')) $('chartLokasi').innerHTML = barsHtml(lokasiRows, lokasiTotal, r => r.color);
     if ($('chartDivisi')) $('chartDivisi').innerHTML = barsHtml(divisiRows, total, () => '#005DC2');
-  }
-
-  function renderReadiness() {
-    const counts = { belum_diperiksa: 0, sedang_dipersiapkan: 0, siap: 0 };
-    LOKASI.forEach(l => { counts[statusOf(l)] += 1; });
-    const ready = counts.siap;
-    const total = LOKASI.length || 1;
-    const pct = Math.round((ready / total) * 100);
-    if ($('readinessSummary')) {
-      $('readinessSummary').innerHTML = `
-        <div class="readiness-score">
-          <div class="readiness-ring" style="--pct:${pct}%;"><span>${pct}%</span></div>
-          <div>
-            <p class="readiness-score-title">${ready} dari ${LOKASI.length} lokasi siap</p>
-            <p class="readiness-score-sub">${counts.sedang_dipersiapkan} sedang dipersiapkan · ${counts.belum_diperiksa} belum diperiksa</p>
-          </div>
-        </div>`;
-    }
-    if ($('readinessList')) {
-      $('readinessList').innerHTML = LOKASI.map(l => `
-        <div class="readiness-item">
-          <span class="loc-dot" style="background:${esc(l.warna || '#70ACF1')};"></span>
-          <span class="readiness-name">${esc(l.nama)}</span>
-          <span class="status-pill status-${statusOf(l)}">${esc(statusLabel(l))}</span>
-        </div>`).join('');
-    }
   }
 
   // ---------- Search / direktori ----------
@@ -318,7 +285,6 @@
     const infos = jobdeskInfos(person);
     const catatan = person.catatan && person.catatan.trim() ? person.catatan : 'Standby di lokasi sesuai arahan koordinator.';
     const jdCatatan = infos.map(j => j.catatan).filter(Boolean).join(' ');
-    const status = statusLabel(lok);
 
     myTaskEl.className = 'my-task';
     myTaskEl.innerHTML = `
@@ -329,7 +295,6 @@
             <h3 class="task-name">${esc(person.nama)}</h3>
             <div class="task-badges">
               <span class="task-divisi">${esc(person.divisi || 'Panitia')}</span>
-              ${lok ? `<span class="status-pill status-${statusOf(lok)}">${esc(status)}</span>` : ''}
               ${person.jabatan ? `<span class="badge badge-jabatan">${esc(person.jabatan)}</span>` : ''}
               ${person.timId && timById.has(person.timId) ? `<span class="badge badge-job">${esc(timById.get(person.timId).nama)}</span>` : ''}
               ${loks.length > 1 ? `<span class="badge badge-job">${loks.length} lokasi</span>` : ''}
@@ -549,7 +514,6 @@
     $('locDialogBody').innerHTML = `
       <div class="dialog-meta">
         <span class="dialog-count"><strong>${people.length}</strong> petugas</span>
-        ${lok ? `<span class="status-pill status-${statusOf(lok)}">${esc(statusLabel(lok))}</span>` : ''}
       </div>
       ${groups.map(g => {
         const jd = timById.get(g.lok.id) || JOBDESK[jobdeskKey(g.people[0])] || null;
@@ -670,7 +634,6 @@
               </div>
             </div>
             <div class="pos-group-right">
-              <span class="status-pill status-${statusOf(lok)}">${esc(statusLabel(lok))}</span>
               <span class="pos-count">${g.people.length} orang</span>
             </div>
           </button>
@@ -919,7 +882,6 @@
     initHeader();
     renderStats();
     renderCharts();
-    renderReadiness();
     renderMarkers();
     renderLegend();
     fillFilterOptions(filterLokasiEl, buildPosGroups(), 'Semua lokasi');

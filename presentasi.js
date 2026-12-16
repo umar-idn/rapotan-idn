@@ -25,11 +25,6 @@
   const timById = new Map(Object.entries(TIM));
   const petugas = (DATA.PETUGAS || []).map((p, i) => ({ ...p, _idx: i }));
   const schoolIds = new Set(['rooftop', 'resepsionis', 'konsumsi', 'sekolah']);
-  const STATUS_LABEL = {
-    belum_diperiksa: 'Belum diperiksa',
-    sedang_dipersiapkan: 'Sedang dipersiapkan',
-    siap: 'Siap beroperasi'
-  };
 
   // DOM
   const mapMarkersEl = $('mapMarkers');
@@ -70,8 +65,6 @@
     if (p.timId && timById.has(p.timId)) return [timById.get(p.timId)];
     return jobdeskKeysOf(p).map(k => JOBDESK[k] || TIM[k]).filter(Boolean);
   }
-  function statusOf(lok) { return lok && STATUS_LABEL[lok.status] ? lok.status : 'belum_diperiksa'; }
-  function statusLabel(lok) { return STATUS_LABEL[statusOf(lok)]; }
 
   function initHeader() {
     if (DATA.event && eventTanggalEl && DATA.event.tanggal) eventTanggalEl.textContent = DATA.event.tanggal;
@@ -229,7 +222,6 @@
               </div>
             </div>
             <div class="loc-card-right">
-              <span class="status-pill status-${statusOf(lok)}">${esc(statusLabel(lok))}</span>
               <span class="loc-count">${g.people.length} orang</span>
             </div>
           </div>
@@ -344,7 +336,6 @@
     modalBodyEl.innerHTML = `
       <div class="dialog-meta">
         <span class="dialog-count"><strong>${people.length}</strong> petugas</span>
-        ${lok ? `<span class="status-pill status-${statusOf(lok)}">${esc(statusLabel(lok))}</span>` : ''}
       </div>
       ${jd ? `<p class="dialog-group-desc">${esc(jd.description)} — ${esc(jd.objectives)}</p>` : ''}
       ${groups.map(g => `

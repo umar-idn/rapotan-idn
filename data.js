@@ -28,7 +28,6 @@ window.APP_DATA = {
       warna: "#005DC2",
       ikon: "🏫",
       deskripsi: "Lantai 4 gedung sekolah. Pintu utama ada di atas (area bukit). Area rooftop & lapangan. Menyambut tamu dan pengaturan area atas.",
-      status: "belum_diperiksa",
       map: { x: 11.8, y: 61.6 } // titik biru / gedung sekolah
     },
     {
@@ -38,7 +37,6 @@ window.APP_DATA = {
       warna: "#2F7FDB",
       ikon: "🪪",
       deskripsi: "Menerima dan mengarahkan tamu/orang tua yang datang.",
-      status: "belum_diperiksa",
       map: { x: 11.8, y: 61.6 } // area gedung sekolah
     },
     {
@@ -48,7 +46,6 @@ window.APP_DATA = {
       warna: "#70ACF1",
       ikon: "🍱",
       deskripsi: "Menyiapkan dan mendistribusikan konsumsi untuk panitia/tamu sesuai arahan.",
-      status: "belum_diperiksa",
       map: { x: 11.8, y: 61.6 } // area gedung sekolah
     },
     {
@@ -58,7 +55,6 @@ window.APP_DATA = {
       warna: "#172B45",
       ikon: "🗂️",
       deskripsi: "Koordinasi umum, administrasi, dan dukungan jalannya acara.",
-      status: "belum_diperiksa",
       map: { x: 11.8, y: 61.6 } // titik biru / gedung sekolah
     },
     {
@@ -68,7 +64,6 @@ window.APP_DATA = {
       warna: "#5B8DEF",
       ikon: "📍",
       deskripsi: "Pos pengaturan arus & arah tamu di area Perlimaan Gandu.",
-      status: "belum_diperiksa",
       map: { x: 40.1, y: 18.3 } // tanda ungu
     },
     {
@@ -78,7 +73,6 @@ window.APP_DATA = {
       warna: "#1E88A8",
       ikon: "🕌",
       deskripsi: "Pos penjagaan/pengarahan di area Villa Quran.",
-      status: "belum_diperiksa",
       map: { x: 78.2, y: 18.3 } // tanda merah
     },
     {
@@ -88,7 +82,6 @@ window.APP_DATA = {
       warna: "#3B6FB6",
       ikon: "📍",
       deskripsi: "Pos pengaturan arus & arah tamu di area Pertigaan Pak RW.",
-      status: "belum_diperiksa",
       map: { x: 26.6, y: 91.6 } // tanda pink (1 titik)
     }
   ],
@@ -134,7 +127,6 @@ window.APP_DATA = {
   /**
    * STANDAR JOBDESK PER TITIK PENUGASAN
    * Dipakai oleh index.html dan presentasi.js lewat helper adapter.
-   * Status awal: belum_diperiksa (netral, belum ada data verifikasi aktual).
    */
   JOBDESK: {
     rooftop: {
@@ -153,7 +145,6 @@ window.APP_DATA = {
         "Menjaga ketertiban dan kenyamanan area penyambutan.",
         "Berkoordinasi dengan tim resepsionis apabila terdapat kendala."
       ],
-      status: "belum_diperiksa"
     },
     parkiran: {
       id: "parkiran",
@@ -171,7 +162,6 @@ window.APP_DATA = {
         "Mengarahkan kendaraan ke alternatif parkir Villa Quran apabila parkiran sekolah penuh.",
         "Berkoordinasi dengan petugas parkir Villa Quran terkait kapasitas parkir."
       ],
-      status: "belum_diperiksa"
     },
     resepsionis: {
       id: "resepsionis",
@@ -190,7 +180,6 @@ window.APP_DATA = {
         "Membantu menangani pertanyaan atau kebutuhan informasi dari wali santri.",
         "Memastikan meja resepsionis tetap rapi dan perlengkapan registrasi tersedia."
       ],
-      status: "belum_diperiksa"
     },
     konsumsi: {
       id: "konsumsi",
@@ -210,7 +199,6 @@ window.APP_DATA = {
         "Memastikan distribusi tidak mengganggu pelayanan wali santri."
       ],
       catatan: "Resepsionis membagikan konsumsi kepada wali santri. Tim konsumsi bertanggung jawab mendistribusikan konsumsi kepada panitia dan wali kelas yang sedang bertugas. Jangan sampai kedua tugas tersebut tumpang tindih.",
-      status: "belum_diperiksa"
     },
     perlimaan: {
       id: "perlimaan",
@@ -228,7 +216,6 @@ window.APP_DATA = {
         "Memastikan informasi jalur yang diberikan konsisten dengan arahan panitia."
       ],
       catatan: "Petugas bekerja dari posisi aman dan tidak melakukan pengaturan lalu lintas yang menjadi kewenangan petugas berwenang.",
-      status: "belum_diperiksa"
     },
     villa: {
       id: "villa",
@@ -248,7 +235,6 @@ window.APP_DATA = {
         "Membantu memberikan informasi arah menuju gedung sekolah."
       ],
       catatan: "Parkiran sekolah memiliki kapasitas terbatas. Villa Quran digunakan sebagai alternatif parkir ketika parkiran sekolah penuh.",
-      status: "belum_diperiksa"
     },
     pertigaan: {
       id: "pertigaan",
@@ -266,7 +252,6 @@ window.APP_DATA = {
         "Membantu mengantisipasi kebingungan kendaraan yang baru pertama kali datang."
       ],
       catatan: "Petugas memberikan informasi dari posisi aman dan tidak mengambil alih kewenangan pengaturan lalu lintas jalan umum.",
-      status: "belum_diperiksa"
     },
     koordinasi: {
       id: "koordinasi",
@@ -279,7 +264,6 @@ window.APP_DATA = {
         "Melaksanakan peran sesuai jobdesk yang ditetapkan.",
         "Berkoordinasi dengan ketua panitia dan tim di lokasi penugasan masing-masing."
       ],
-      status: "belum_diperiksa"
     }
   },
 

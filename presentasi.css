@@ -829,20 +829,6 @@ code {
   white-space: nowrap;
 }
 .loc-card-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 8px;
-  font-size: 9px;
-  font-weight: 800;
-  border-radius: 999px;
-  white-space: nowrap;
-  border: 1px solid transparent;
-}
-.status-belum_diperiksa { background: #F1F5F9; color: #64748B; border-color: #E2E8F0; }
-.status-sedang_dipersiapkan { background: #FFF8E8; color: #8A6212; border-color: #F2E3B8; }
-.status-siap { background: #EBF3FE; color: #005DC2; border-color: #CFE0F5; }
-
 /* Native dialog (ganti overlay custom) */
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop {
