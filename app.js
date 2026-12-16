@@ -33,6 +33,24 @@
   const lokasiById = new Map(LOKASI.map(l => [l.id, l]));
   const timById = new Map(Object.entries(TIM));
   const petugas = (DATA.PETUGAS || []).map((p, i) => ({ ...p, _idx: i, _nameNorm: normalize(p.nama) }));
+
+  // Urutan hierarki jabatan (nama sebagai pengurutan kedua untuk jabatan setara)
+  const JABATAN_PRIORITY = [
+    [/wakil\s*kepala|wakakur|kurikulum/i, 2],
+    [/kepala\s*sekolah/i, 1],
+    [/\bbk\b/i, 3],
+    [/ketua\s*panitia|^ketua$/i, 4],
+    [/wakil\s*ketua/i, 5],
+    [/sekretaris/i, 6],
+    [/bendahara/i, 7],
+    [/koordinator\s*divisi/i, 8]
+  ];
+  function jabatanRank(p) {
+    const text = `${p.jabatan || ''} ${p.jobdesk || ''}`;
+    for (const [pattern, rank] of JABATAN_PRIORITY) if (pattern.test(text)) return rank;
+    return 9;
+  }
+  const petugasSorted = [...petugas].sort((a, b) => jabatanRank(a) - jabatanRank(b) || collator.compare(a.nama, b.nama));
   const schoolIds = new Set(['rooftop', 'resepsionis', 'konsumsi', 'sekolah']);
 
   // ---------- Jobdesk adapter (kompatibel dengan field "detail" lama) ----------
@@ -129,7 +147,7 @@
   function filterCandidates() {
     const lok = filterLokasiEl ? filterLokasiEl.value : 'all';
     const div = filterDivisiEl ? filterDivisiEl.value : 'all';
-    return petugas.filter(p =>
+    return petugasSorted.filter(p =>
       (lok === 'all' || lokasiIdsOf(p).includes(lok)) &&
       (div === 'all' || (p.divisi || 'Panitia') === div)
     );
@@ -257,7 +275,7 @@
             <h3 class="task-name">${esc(person.nama)}</h3>
             <div class="task-badges">
               <span class="task-divisi">${esc(person.divisi || 'Panitia')}</span>
-              ${person.jabatan ? `<span class="badge badge-jabatan">${esc(person.jabatan)}</span>` : ''}
+              ${person.jabatan && person.jabatan !== 'Anggota / Petugas' ? `<span class="badge badge-jabatan">${esc(person.jabatan)}</span>` : ''}
               ${person.timId && timById.has(person.timId) ? `<span class="badge badge-job">${esc(timById.get(person.timId).nama)}</span>` : ''}
               ${loks.length > 1 ? `<span class="badge badge-job">${loks.length} lokasi</span>` : ''}
             </div>
@@ -447,7 +465,7 @@
     const uniq = [...new Set((ids || []).filter(Boolean))];
     if (!uniq.length) return;
     const idSet = new Set(uniq);
-    const people = petugas.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
+    const people = petugasSorted.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
     const single = uniq.length === 1;
     const lok = single ? lokasiById.get(uniq[0]) : null;
 
@@ -460,7 +478,7 @@
 
     const groups = [];
     for (const id of uniq) {
-      const matches = petugas.filter(p => lokasiIdsOf(p).includes(id));
+      const matches = petugasSorted.filter(p => lokasiIdsOf(p).includes(id));
       if (id === 'rooftop') {
         for (const timId of ['security-parkiran', 'tim-sekolah']) {
           const subset = matches.filter(p => p.timId === timId);
@@ -518,7 +536,7 @@
   // ---------- Daftar per lokasi ----------
   function buildPosGroups() {
     const grouped = new Map();
-    for (const p of petugas) {
+    for (const p of petugasSorted) {
       for (const id of lokasiIdsOf(p)) {
         if (!grouped.has(id)) grouped.set(id, []);
         grouped.get(id).push(p);
@@ -562,7 +580,7 @@
   function fillDivisiOptions(select) {
     if (!select) return;
     const current = select.value || 'all';
-    const divisi = [...new Set(petugas.map(p => p.divisi || 'Panitia'))].sort(collator.compare);
+    const divisi = [...new Set(petugasSorted.map(p => p.divisi || 'Panitia'))].sort(collator.compare);
     select.innerHTML = '<option value="all">Semua divisi</option>' +
       divisi.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
     select.value = current;
@@ -638,7 +656,7 @@
     const q = normalize(tableSearchEl ? tableSearchEl.value : '');
     const lokFilter = filterLokasiEl ? filterLokasiEl.value : 'all';
     const divFilter = filterDivisiEl ? filterDivisiEl.value : 'all';
-    let rows = petugas.filter(p =>
+    let rows = petugasSorted.filter(p =>
       (!q || normalize(`${p.nama} ${p.divisi} ${p.jobdesk} ${p.jabatan || ''} ${p.detail || ''} ${lokasiIdsOf(p).map(id => (lokasiById.get(id) || {}).nama || '').join(' ')}`).includes(q)) &&
       (lokFilter === 'all' || lokasiIdsOf(p).includes(lokFilter)) &&
       (divFilter === 'all' || (p.divisi || 'Panitia') === divFilter)
@@ -665,7 +683,7 @@
         <td class="col-no" data-label="No" data-value="${i + 1}">${i + 1}</td>
         <th scope="row" class="col-nama" data-label="Nama" data-value="${esc(p.nama)}">${esc(p.nama)}</th>
         <td data-label="Divisi" data-value="${esc(p.divisi || '')}">${esc(p.divisi || '-')}</td>
-        <td data-label="Jobdesk" data-value="${esc(p.jobdesk || '')}"><span class="job-pill">${esc(p.jobdesk || '-')}</span>${p.timId && timById.has(p.timId) ? `<br><span class="team-pill">${esc(timById.get(p.timId).nama)}</span>` : ''}${p.jabatan ? `<br><span class="team-pill">${esc(p.jabatan)}</span>` : ''}</td>
+        <td data-label="Jobdesk" data-value="${esc(p.jobdesk || '')}"><span class="job-pill">${esc(p.jobdesk || '-')}</span>${p.timId && timById.has(p.timId) ? `<br><span class="team-pill">${esc(timById.get(p.timId).nama)}</span>` : ''}${p.jabatan && p.jabatan !== 'Anggota / Petugas' ? `<br><span class="team-pill">${esc(p.jabatan)}</span>` : ''}</td>
         <td data-label="Lokasi" data-value="${esc(lokNames)}">${esc(lokNames || (p.lokasiId || '-'))}</td>
         <td class="col-detail" data-label="Rincian tugas">${esc(personDetail(p))}</td>
       </tr>`;

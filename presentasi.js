@@ -24,6 +24,23 @@
   const lokasiById = new Map(LOKASI.map(l => [l.id, l]));
   const timById = new Map(Object.entries(TIM));
   const petugas = (DATA.PETUGAS || []).map((p, i) => ({ ...p, _idx: i }));
+  const JABATAN_PRIORITY = [
+    [/wakil\s*kepala|wakakur|kurikulum/i, 2],
+    [/kepala\s*sekolah/i, 1],
+    [/\bbk\b/i, 3],
+    [/ketua\s*panitia|^ketua$/i, 4],
+    [/wakil\s*ketua/i, 5],
+    [/sekretaris/i, 6],
+    [/bendahara/i, 7],
+    [/koordinator\s*divisi/i, 8]
+  ];
+  function jabatanRank(p) {
+    const text = `${p.jabatan || ''} ${p.jobdesk || ''}`;
+    for (const [pattern, rank] of JABATAN_PRIORITY) if (pattern.test(text)) return rank;
+    return 9;
+  }
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const petugasSorted = [...petugas].sort((a, b) => jabatanRank(a) - jabatanRank(b) || collator.compare(a.nama, b.nama));
   const schoolIds = new Set(['rooftop', 'resepsionis', 'konsumsi', 'sekolah']);
 
   // DOM
@@ -75,7 +92,7 @@
 
   function buildPosGroups() {
     const grouped = new Map();
-    for (const p of petugas) {
+    for (const p of petugasSorted) {
       for (const id of lokasiIdsOf(p)) {
         if (!grouped.has(id)) grouped.set(id, []);
         grouped.get(id).push(p);
@@ -206,7 +223,7 @@
         <li class="person-row" data-person-idx="${p._idx}" role="button" tabindex="0">
           <div class="person-main">
             <p class="person-name">${esc(p.nama)}</p>
-            <p class="person-divisi">${esc(p.divisi || 'Panitia')}${p.jabatan ? ' · ' + esc(p.jabatan) : ''}</p>
+            <p class="person-divisi">${esc(p.divisi || 'Panitia')}${p.jabatan && p.jabatan !== 'Anggota / Petugas' ? ' · ' + esc(p.jabatan) : ''}</p>
           </div>
           <p class="person-job">${esc(p.jobdesk || '')}</p>
         </li>`).join('');
@@ -274,7 +291,7 @@
           <div class="person-card-badges">
             <span class="badge badge-divisi">${esc(p.divisi || 'Panitia')}</span>
             <span class="badge badge-job">${esc(p.jobdesk || '-')}</span>
-            ${p.jabatan ? `<span class="badge badge-jabatan">${esc(p.jabatan)}</span>` : ''}
+            ${p.jabatan && p.jabatan !== 'Anggota / Petugas' ? `<span class="badge badge-jabatan">${esc(p.jabatan)}</span>` : ''}
           </div>
         </div>
         ${tasksHtml(p)}
@@ -301,8 +318,8 @@
     highlightMap(uniq);
     const idSet = new Set(uniq);
     const people = onlyTim && timById.has(onlyTim)
-      ? petugas.filter(p => p.timId === onlyTim)
-      : petugas.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
+      ? petugasSorted.filter(p => p.timId === onlyTim)
+      : petugasSorted.filter(p => lokasiIdsOf(p).some(id => idSet.has(id)));
     const single = uniq.length === 1;
     const lok = single ? lokasiById.get(uniq[0]) : null;
 
@@ -315,7 +332,7 @@
 
     const groups = [];
     for (const id of uniq) {
-      const matches = petugas.filter(p => lokasiIdsOf(p).includes(id));
+      const matches = petugasSorted.filter(p => lokasiIdsOf(p).includes(id));
       if (id === 'rooftop') {
         for (const timId of ['security-parkiran', 'tim-sekolah']) {
           if (onlyTim && onlyTim !== timId) continue;
