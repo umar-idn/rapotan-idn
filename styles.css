@@ -1360,38 +1360,6 @@ code {
 }
 .stat-foot { margin: 0; font-size: 11px; color: #8A98A8; }
 
-/* Visualisasi */
-.grid-visual {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  align-items: stretch;
-}
-.chart-list { display: flex; flex-direction: column; gap: 11px; }
-.chart-row-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 5px;
-}
-.chart-name { font-size: 12px; font-weight: 600; color: #334A61; }
-.chart-value { font-size: 11px; color: #64748B; white-space: nowrap; }
-.chart-value strong { font-size: 13px; color: #005DC2; }
-.chart-track {
-  height: 8px;
-  border-radius: 999px;
-  background: #EEF3F8;
-  overflow: hidden;
-}
-.chart-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  min-width: 2px;
-  transition: width 240ms ease;
-}
-
 .loc-dot {
   width: 11px;
   height: 11px;
@@ -1399,6 +1367,7 @@ code {
   flex-shrink: 0;
   border: 1px solid rgba(0,0,0,0.08);
 }
+
 /* Filter bar */
 .filter-bar {
   display: flex;
@@ -1654,9 +1623,6 @@ dialog[open] {
   .sop-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sop-step:nth-child(3)::after { display: none; }
   .handling-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 860px) {
-  .grid-visual { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

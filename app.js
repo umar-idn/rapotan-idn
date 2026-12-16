@@ -2,7 +2,7 @@
  * IDN EVENT COMMAND CENTER — Mode Detail
  * ---------------------------------------
  * Sumber tunggal: window.APP_DATA dari data.js.
- * Fitur: overview, visualisasi, direktori + filter, kartu tugas, peta,
+ * Fitur: overview, direktori + filter, kartu tugas, peta,
  * denah, tabel sortable, SOP, wali kelas.
  */
 (function () {
@@ -123,44 +123,6 @@
     if (badge) badge.textContent = petugas.length + ' petugas';
     const foot = $('totalPetugasBadge');
     if (foot) foot.textContent = petugas.length + ' orang · ' + divisions.size + ' divisi';
-  }
-
-  function barsHtml(rows, total, colorFn) {
-    const max = Math.max(1, ...rows.map(r => r.count));
-    return rows.map(r => {
-      const pct = total ? Math.round((r.count / total) * 100) : 0;
-      const width = Math.round((r.count / max) * 100);
-      const color = colorFn ? colorFn(r) : '#70ACF1';
-      return `
-        <div class="chart-row">
-          <div class="chart-row-top">
-            <span class="chart-name">${esc(r.label)}</span>
-            <span class="chart-value"><strong>${r.count}</strong> <span>· ${pct}%</span></span>
-          </div>
-          <div class="chart-track"><span class="chart-fill" style="width:${width}%;background:${esc(color)};"></span></div>
-        </div>`;
-    }).join('');
-  }
-
-  function renderCharts() {
-    const total = petugas.length || 1;
-    const lokasiRows = LOKASI.map(l => ({
-      label: l.nama,
-      count: petugas.filter(p => lokasiIdsOf(p).includes(l.id)).length,
-      color: l.warna || '#70ACF1'
-    })).sort((a, b) => b.count - a.count || collator.compare(a.label, b.label));
-    const byDivisi = new Map();
-    for (const p of petugas) {
-      const d = p.divisi || 'Panitia';
-      byDivisi.set(d, (byDivisi.get(d) || 0) + 1);
-    }
-    const divisiRows = [...byDivisi.entries()]
-      .map(([label, count]) => ({ label, count }))
-      .sort((a, b) => b.count - a.count || collator.compare(a.label, b.label));
-
-    const lokasiTotal = lokasiRows.reduce((sum, r) => sum + r.count, 0) || 1;
-    if ($('chartLokasi')) $('chartLokasi').innerHTML = barsHtml(lokasiRows, lokasiTotal, r => r.color);
-    if ($('chartDivisi')) $('chartDivisi').innerHTML = barsHtml(divisiRows, total, () => '#005DC2');
   }
 
   // ---------- Search / direktori ----------
@@ -881,7 +843,6 @@
   function init() {
     initHeader();
     renderStats();
-    renderCharts();
     renderMarkers();
     renderLegend();
     fillFilterOptions(filterLokasiEl, buildPosGroups(), 'Semua lokasi');
