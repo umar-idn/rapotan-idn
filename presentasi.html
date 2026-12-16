@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDN Event Command Center — Mode Presentasi | IDN Solo</title>
+  <meta name="description" content="Tampilan presentasi satu layar untuk briefing panitia Pembagian Rapor IDN Boarding School Solo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="presentasi.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ TOP BAR ============ -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo idn 2.png" alt="Logo IDN" class="brand-logo" />
+        <div class="brand-text">
+          <p class="eyebrow">IDN Event Command Center · Mode Presentasi</p>
+          <h1>Pembagian Rapor <span class="accent">— IDN Boarding School Solo</span></h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="meta-pill" id="eventTanggal">Tahun Ajaran 2026/2027</div>
+        <div class="panel-actions">
+          <button type="button" class="btn-mini" id="btnShowSop">Lihat Alur</button>
+          <button type="button" class="btn-mini" id="btnShowWali">Lihat Wali Kelas</button>
+        </div>
+        <nav class="mode-switch" aria-label="Navigasi tampilan">
+          <a class="mode-link" href="index.html">Mode Detail</a>
+          <a class="mode-link active" href="presentasi.html" aria-current="page">Mode Presentasi</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ============ BOARD ============ -->
+    <main class="board">
+      <!-- LEFT: PETA -->
+      <section class="panel panel-map">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Peta lokasi pos</p>
+            <h2 class="panel-title">Klik titik lokasi untuk lihat petugas</h2>
+          </div>
+          <div class="hint-pill">Klik marker / kartu lokasi</div>
+        </div>
+
+        <div class="map-area">
+          <div class="map-stage" id="mapStage">
+            <img src="Maps daerah IDN Solo.jpeg" alt="Peta area IDN Solo" class="map-image" />
+            <div class="map-markers" id="mapMarkers"></div>
+          </div>
+        </div>
+
+        <div class="legend" id="legend"></div>
+        <p class="map-note">Tip: klik titik <strong>Gedung IDN</strong> untuk melihat petugas rooftop, resepsionis, konsumsi, dan koordinasi. Status lokasi mengikuti data di <code>data.js</code>.</p>
+
+        <div class="building-mini">
+          <div class="building-mini-photo">
+            <img src="idnsolo gedung.png" alt="Foto gedung IDN Solo" />
+            <span class="photo-tag">Foto gedung</span>
+          </div>
+          <div class="building-mini-info">
+            <p class="building-mini-title">Gedung Sekolah (patokan lokasi)</p>
+            <div class="mini-floors">
+              <span class="mini-floor"><strong>Lt.4</strong> Rooftop & lapangan (pintu utama)</span>
+              <span class="mini-floor"><strong>Lt.3</strong> Aula</span>
+              <span class="mini-floor"><strong>Lt.2</strong> Kelas mulai</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PETUGAS PER LOKASI -->
+      <section class="panel panel-assignments">
+        <div class="panel-head panel-head-assign">
+          <div>
+            <p class="panel-kicker">Semua tugas</p>
+            <h2 class="panel-title">Daftar petugas per lokasi</h2>
+          </div>
+          <div class="count-badge" id="totalPetugasBadge">0 petugas</div>
+        </div>
+
+        <div class="assignments-grid" id="assignmentsGrid"></div>
+
+        <div class="footer-note">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Klik nama atau lokasi untuk popup detail jobdesk. Gunakan <strong>Lihat Alur</strong> untuk SOP kedatangan wali santri.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ DIALOG ============ -->
+  <dialog id="modal" closedby="any" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-icon" id="modalIcon" aria-hidden="true">📍</div>
+        <div>
+          <p class="modal-kicker" id="modalKicker">Detail lokasi</p>
+          <h3 class="modal-title" id="modalTitle">Lokasi</h3>
+          <p class="modal-sub" id="modalSub"></p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" id="modalClose" aria-label="Tutup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="presentasi.js"></script>
+</body>
+</html>

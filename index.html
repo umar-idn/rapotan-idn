@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDN Event Command Center — Pembagian Rapor | IDN Solo</title>
+  <meta name="description" content="Dashboard operasional panitia Pembagian Rapor IDN Boarding School Solo: direktori petugas, peta lokasi, denah gedung, jobdesk, dan alur operasional." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="logo idn 2.png" alt="Logo IDN Boarding School" class="brand-logo" />
+        <div class="brand-text">
+          <p class="eyebrow">IDN Event Command Center</p>
+          <h1>Pembagian Rapor <span class="accent">· IDN Solo</span></h1>
+          <p class="subjudul" id="eventSubjudul">Dashboard operasional panitia — cari nama untuk lihat tugas & lokasi.</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="meta-pill" id="eventTanggal">Tahun Ajaran 2026/2027</div>
+        <nav class="cc-nav" aria-label="Navigasi tampilan">
+          <a href="index.html" class="cc-nav-link active" aria-current="page">Mode Detail</a>
+          <a href="presentasi.html" class="cc-nav-link">Mode Presentasi</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- ============ HOW TO ============ -->
+    <section class="howto card-soft" aria-label="Cara pakai dashboard">
+      <div class="howto-step"><span class="step-num">1</span><span><strong>Cari nama</strong> kamu</span></div>
+      <div class="howto-arrow" aria-hidden="true">→</div>
+      <div class="howto-step"><span class="step-num">2</span><span>Lihat <strong>tugas & lokasi</strong></span></div>
+      <div class="howto-arrow" aria-hidden="true">→</div>
+      <div class="howto-step"><span class="step-num">3</span><span>Cek <strong>peta, denah & alur</strong></span></div>
+    </section>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="cc-overview" aria-labelledby="overviewTitle">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Ringkasan operasional</p>
+          <h2 class="section-title" id="overviewTitle">Dashboard Overview</h2>
+          <p class="section-desc">Angka dihitung otomatis dari data panitia yang aktif.</p>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-blue" aria-hidden="true">👥</div>
+          <p class="stat-label">Total Petugas</p>
+          <p class="stat-value" id="statPetugas">0</p>
+          <p class="stat-foot">Seluruh panitia terdaftar</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-blue" aria-hidden="true">📍</div>
+          <p class="stat-label">Total Lokasi Penugasan</p>
+          <p class="stat-value" id="statLokasi">0</p>
+          <p class="stat-foot">Titik pos aktif</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-blue" aria-hidden="true">🧩</div>
+          <p class="stat-label">Total Divisi</p>
+          <p class="stat-value" id="statDivisi">0</p>
+          <p class="stat-foot">Bidang tugas panitia</p>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon stat-icon-blue" aria-hidden="true">🎓</div>
+          <p class="stat-label">Total Wali Kelas</p>
+          <p class="stat-value" id="statWali">0</p>
+          <p class="stat-foot">Kelas yang dibina</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ VISUALISASI ============ -->
+    <section class="grid-visual" aria-label="Visualisasi pembagian tugas">
+      <div class="card">
+        <div class="cc-section-head compact">
+          <div>
+            <p class="section-kicker">Sebaran petugas</p>
+            <h2 class="section-title">Petugas per Lokasi</h2>
+            <p class="section-desc">Jumlah dan persentase petugas di setiap titik penugasan.</p>
+          </div>
+        </div>
+        <div id="chartLokasi" class="chart-list"></div>
+      </div>
+      <div class="card">
+        <div class="cc-section-head compact">
+          <div>
+            <p class="section-kicker">Komposisi tim</p>
+            <h2 class="section-title">Distribusi per Divisi</h2>
+            <p class="section-desc">Perbandingan jumlah petugas pada tiap divisi.</p>
+          </div>
+        </div>
+        <div id="chartDivisi" class="chart-list"></div>
+      </div>
+      <div class="card">
+        <div class="cc-section-head compact">
+          <div>
+            <p class="section-kicker">Monitoring kesiapan</p>
+            <h2 class="section-title">Status Lokasi</h2>
+            <p class="section-desc">Status dibaca dari <code>data.js</code> (tanpa login/backend).</p>
+          </div>
+        </div>
+        <div id="readinessSummary" class="readiness-summary"></div>
+        <div id="readinessList" class="readiness-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ DIRECTORY / SEARCH ============ -->
+    <section class="card" id="cari">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Direktori petugas</p>
+          <h2 class="section-title">Cari nama kamu</h2>
+          <p class="section-desc">Ketik nama, jobdesk, divisi, atau lokasi. Pilih petugas untuk melihat kartu tugas lengkap.</p>
+        </div>
+        <div class="count-badge" id="petugasCountBadge">0 petugas</div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <label class="search-label" for="searchInput">
+            <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="search" class="search-input" placeholder="Contoh: Umar, Niki, konsumsi, rooftop..." autocomplete="off" spellcheck="false" aria-label="Cari petugas" />
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </label>
+          <div id="suggestions" class="suggestions" role="listbox" aria-label="Saran petugas"></div>
+        </div>
+        <label class="filter-field">
+          <span>Lokasi</span>
+          <select id="filterLokasi" class="filter-select" aria-label="Filter berdasarkan lokasi">
+            <option value="all">Semua lokasi</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Divisi</span>
+          <select id="filterDivisi" class="filter-select" aria-label="Filter berdasarkan divisi">
+            <option value="all">Semua divisi</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="myTask" class="my-task empty" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ PETA + DENAH ============ -->
+    <section class="grid-two" id="lokasi">
+      <div class="card">
+        <div class="cc-section-head compact">
+          <div>
+            <p class="section-kicker">Peta lokasi</p>
+            <h2 class="section-title">Denah area sekitar</h2>
+            <p class="section-desc">Klik penanda untuk melihat nama lokasi, jumlah petugas, dan daftar tugasnya.</p>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <div class="map-stage" id="mapStage">
+            <img src="Maps daerah IDN Solo.jpeg" alt="Peta area IDN Solo dengan penanda lokasi pos" class="map-image" id="mapImage" />
+            <div class="map-markers" id="mapMarkers" aria-label="Penanda lokasi"></div>
+          </div>
+          <p class="map-note">* Penanda adalah perkiraan posisi pos agar mudah ditemukan. Ikuti tanda di peta.</p>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card">
+        <div class="cc-section-head compact">
+          <div>
+            <p class="section-kicker">Gedung sekolah</p>
+            <h2 class="section-title">Denah lantai</h2>
+            <p class="section-desc">Pintu utama ada di atas karena area berada di bukit.</p>
+          </div>
+        </div>
+        <div class="building-visual">
+          <div class="building-photo-wrap">
+            <img src="idnsolo gedung.png" alt="Foto gedung IDN Solo" class="building-photo" />
+            <span class="photo-tag">Foto gedung</span>
+          </div>
+          <div class="floor-stack" aria-label="Diagram lantai gedung">
+            <div class="floor floor-rooftop" data-floor="4">
+              <div class="floor-label"><span class="floor-num">Lt. 4</span><span class="floor-name">Rooftop & Lapangan</span></div>
+              <div class="floor-desc"><span class="floor-pill main">Pintu utama (atas)</span><span class="floor-pill">Menyambut tamu</span><span class="floor-pill">Area lapangan</span></div>
+            </div>
+            <div class="floor floor-aula" data-floor="3">
+              <div class="floor-label"><span class="floor-num">Lt. 3</span><span class="floor-name">Aula</span></div>
+              <div class="floor-desc"><span class="floor-pill">Aula (dipakai)</span></div>
+            </div>
+            <div class="floor floor-kelas" data-floor="2">
+              <div class="floor-label"><span class="floor-num">Lt. 2</span><span class="floor-name">Ruang Kelas</span></div>
+              <div class="floor-desc"><span class="floor-pill">Kelas mulai lantai ini</span></div>
+            </div>
+            <div class="floor floor-base" data-floor="1">
+              <div class="floor-label"><span class="floor-num">Lt. 1</span><span class="floor-name">Lantai dasar</span></div>
+              <div class="floor-desc"><span class="floor-pill muted">Area bawah</span></div>
+            </div>
+            <div class="hill-note">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18l6-8 4 5 3-4 5 7H3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <span>Area bukit: akses utama dari atas (rooftop)</span>
+            </div>
+          </div>
+        </div>
+        <div class="building-note"><strong>Ringkas:</strong> Kelas mulai <strong>lantai 2</strong>. Lantai 3 = <strong>aula</strong>. Lantai 4 = <strong>rooftop & lapangan</strong> (pintu utama).</div>
+      </div>
+    </section>
+
+    <!-- ============ SEMUA TUGAS ============ -->
+    <section class="card" id="semua-tugas">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Daftar lengkap</p>
+          <h2 class="section-title">Semua tugas & jobdesk panitia</h2>
+          <p class="section-desc">Cari, urutkan, dan lihat rincian tugas. Di layar kecil tabel berubah menjadi kartu.</p>
+        </div>
+        <div class="table-controls">
+          <label class="table-search">
+            <span class="sr-only">Cari di tabel tugas</span>
+            <input id="tableSearch" type="search" placeholder="Cari di tabel..." autocomplete="off" />
+          </label>
+          <label class="filter-field">
+            <span>Urutkan</span>
+            <select id="tableSort" class="filter-select" aria-label="Urutkan tabel">
+              <option value="default">Urutan asli</option>
+              <option value="nama">Nama (A–Z)</option>
+              <option value="divisi">Divisi (A–Z)</option>
+              <option value="jobdesk">Jobdesk (A–Z)</option>
+              <option value="lokasi">Lokasi (A–Z)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tasksCaption">
+        <table class="data-table data-table-jobs" id="allTasksTable">
+          <caption id="tasksCaption" class="sr-only">Daftar seluruh tugas panitia Pembagian Rapor</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="number"><button type="button" commandfor="allTasksTable" command="--sort" aria-description="Sortable">No</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="allTasksTable" command="--sort" aria-description="Sortable">Nama</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="allTasksTable" command="--sort" aria-description="Sortable">Divisi</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="allTasksTable" command="--sort" aria-description="Sortable">Jobdesk</button></th>
+              <th scope="col" data-type="text"><button type="button" commandfor="allTasksTable" command="--sort" aria-description="Sortable">Lokasi</button></th>
+              <th scope="col">Rincian tugas</th>
+            </tr>
+          </thead>
+          <tbody id="allTasksBody"></tbody>
+        </table>
+      </div>
+      <p id="tableStatus" class="sr-only" role="status"></p>
+      <p class="table-footnote" id="totalPetugasBadge">0 orang</p>
+    </section>
+
+    <!-- ============ PETUGAS PER LOKASI ============ -->
+    <section class="card" id="daftar-pos">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Per titik penugasan</p>
+          <h2 class="section-title">Petugas per lokasi</h2>
+          <p class="section-desc">Semua petugas ditampilkan langsung. Gunakan filter untuk menyaring daftar.</p>
+        </div>
+        <div class="filter-bar compact">
+          <label class="filter-field">
+            <span>Lokasi</span>
+            <select id="filterPosLokasi" class="filter-select" aria-label="Filter daftar per lokasi"><option value="all">Semua lokasi</option></select>
+          </label>
+          <label class="filter-field">
+            <span>Divisi</span>
+            <select id="filterPosDivisi" class="filter-select" aria-label="Filter daftar per divisi"><option value="all">Semua divisi</option></select>
+          </label>
+        </div>
+      </div>
+      <div id="posList" class="pos-list"></div>
+    </section>
+
+    <!-- ============ SOP / ALUR OPERASIONAL ============ -->
+    <section class="card" id="alur-operasional">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Alur operasional</p>
+          <h2 class="section-title">Kedatangan wali santri</h2>
+          <p class="section-desc">Enam langkah dari petunjuk arah hingga pertemuan dengan wali kelas.</p>
+        </div>
+      </div>
+      <ol class="sop-flow" id="sopFlow"></ol>
+      <div class="sop-handling">
+        <p class="section-kicker">Penanganan kondisi lapangan</p>
+        <div id="sopHandling" class="handling-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============ WALI KELAS ============ -->
+    <section class="card" id="wali-kelas">
+      <div class="cc-section-head">
+        <div>
+          <p class="section-kicker">Referensi</p>
+          <h2 class="section-title">Wali Kelas & Wali Asrama</h2>
+          <p class="section-desc">Daftar pembagian kelas untuk pembagian rapor.</p>
+        </div>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="waliCaption">
+        <table class="data-table">
+          <caption id="waliCaption" class="sr-only">Daftar wali kelas dan wali asrama</caption>
+          <thead><tr><th>No</th><th>Kelas</th><th>Wali Kelas</th><th>Wali Asrama</th></tr></thead>
+          <tbody id="waliTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <img src="logo idn 1.png" alt="Logo IDN" class="footer-logo" />
+        <div>
+          <p class="footer-title">IDN Event Command Center — Pembagian Rapor</p>
+          <p class="footer-sub">IDN Boarding School Solo</p>
+        </div>
+      </div>
+      <p class="footer-note">Sumber data: <code>data.js</code>. Status lokasi dan jobdesk dapat diperbarui di sana.</p>
+    </div>
+  </footer>
+
+  <!-- ============ DIALOG DETAIL LOKASI ============ -->
+  <dialog id="locationDialog" closedby="any" aria-labelledby="locDialogTitle">
+    <div class="cc-dialog-head">
+      <div class="cc-dialog-head-left">
+        <div class="modal-icon" id="locDialogIcon" aria-hidden="true">📍</div>
+        <div>
+          <p class="modal-kicker" id="locDialogKicker">Detail lokasi</p>
+          <h3 class="modal-title" id="locDialogTitle">Lokasi</h3>
+          <p class="modal-sub" id="locDialogSub"></p>
+        </div>
+      </div>
+      <button type="button" class="modal-close" id="locDialogClose" aria-label="Tutup detail lokasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="locDialogBody"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
